@@ -9,25 +9,13 @@ Projeto separado do app mobile/admin: sem login usuário/senha. Foco em:
 
 A busca **sempre** fica restrita ao tenant da API key. A rota por grupo restringe ainda mais.
 
-## Banco de dados (nuvem)
+## Banco de dados
 
-Este projeto **não usa Postgres no Docker**. Aponte `DATABASE_URL` no `.env` para o Postgres hospedado. O nome do database na nuvem é o que estiver na URL (não precisa coincidir com o nome da pasta).
-
-Exemplo:
+No VPS o compose sobe o Postgres. Usuário, senha e database são `faceapi`. A API usa o host `faceapi-db`. Na máquina, `.\tunel-banco.ps1` abre o SSH e o banco fica em `127.0.0.1:5436`, com os mesmos três valores. Fechar a janela encerra o túnel.
 
 ```env
-DATABASE_URL=postgresql+psycopg2://USER:PASSWORD@HOST:5432/bufalo_face_api?sslmode=require
+DATABASE_URL=postgresql+psycopg2://faceapi:faceapi@127.0.0.1:5436/faceapi
 ```
-
-Senhas com `@`, `:`, `/` etc. precisam de **URL-encode**.
-
-No VPS o mesmo `DATABASE_URL` continua sendo a conexão da API. O compose só abre `127.0.0.1:5436` como túnel até esse host, para o DBeaver. Na máquina de desenvolvimento:
-
-```powershell
-.\tunel-banco.ps1
-```
-
-Aí o banco fica em `127.0.0.1:5436`, com o usuário, a senha e o database da URL. Fechar a janela encerra o túnel.
 
 ## Setup
 
@@ -160,15 +148,14 @@ faceapi/
     repositories/
     db/
     face/        # InsightFace
-  alembic/       # migrações (Postgres da nuvem)
+  alembic/       # migrações
   frontend/      # site público (Vite), porta 5177
   mobile/        # vazio
   docs/
   scripts/
   tests/
-  deploy/db-tunnel/  # encaminha 127.0.0.1:5436 ao Postgres da DATABASE_URL
   Dockerfile
-  docker-compose.yml  # API faceapi + site faceapi-web + túnel do banco
+  docker-compose.yml  # API, site e Postgres (127.0.0.1:5436)
 ```
 
 ## Relação com ClockUp / bufalo_face_embed
