@@ -3,7 +3,7 @@
 Domínio: **https://faceapi.zioncor.com.br/**  
 Pasta no VPS: **`/opt/faceapi`**  
 Container: **`faceapi`**  
-Proxy: Caddy do Zioncor → `reverse_proxy faceapi:8000`
+Proxy: Caddy do Zioncor → `reverse_proxy faceapi:8004`
 
 O Caddy **não** lê a pasta `/opt`. Ele resolve o **nome do container** na rede Docker. Renomear a pasta sem mudar `container_name` no Compose deixa o Caddy apontando para o nome antigo.
 
@@ -83,19 +83,19 @@ faceapi.zioncor.com.br {
         encode gzip
 
         handle /api/* {
-                reverse_proxy faceapi:8000
+                reverse_proxy faceapi:8004
         }
 
         handle /docs* {
-                reverse_proxy faceapi:8000
+                reverse_proxy faceapi:8004
         }
 
         handle /redoc* {
-                reverse_proxy faceapi:8000
+                reverse_proxy faceapi:8004
         }
 
         handle /openapi.json {
-                reverse_proxy faceapi:8000
+                reverse_proxy faceapi:8004
         }
 
         handle {
@@ -104,7 +104,7 @@ faceapi.zioncor.com.br {
 }
 ```
 
-Enquanto esse bloco não estiver no ar, `https://faceapi.zioncor.com.br/` continua na API (`faceapi:8000`). O container da API mantém o nome `faceapi`.
+Enquanto esse bloco não estiver no ar, `https://faceapi.zioncor.com.br/` continua na API (`faceapi:8004`). O container da API mantém o nome `faceapi`.
 
 Os blocos `{$APP_DOMAIN}` e `{$API_DOMAIN}` não mudam.
 
@@ -132,7 +132,7 @@ docker inspect faceapi --format '{{range .Mounts}}{{.Name}} {{.Destination}}{{"\
 Health:
 
 ```bash
-docker exec faceapi python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health').read())"
+docker exec faceapi python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8004/api/v1/health').read())"
 curl -s https://faceapi.zioncor.com.br/api/v1/health
 ```
 
@@ -196,7 +196,7 @@ chmod 600 .env
 docker compose up -d --build
 ```
 
-Caddy: o bloco de `faceapi.zioncor.com.br` da seção 4 (página em `faceapi-web:80`, API em `faceapi:8000`).
+Caddy: o bloco de `faceapi.zioncor.com.br` da seção 4 (página em `faceapi-web:80`, API em `faceapi:8004`).
 
 ## Atualizar depois
 
@@ -211,6 +211,6 @@ O `deploy.sh` faz `git pull && docker compose up -d --build`. Nunca `down -v`.
 ## Notas
 
 - O Postgres desta API é o container `faceapi-db` (usuário, senha e database `faceapi`). A porta `5436` fica só em `127.0.0.1`, não na internet. O volume dos dados é `faceapi_pgdata`.
-- Porta 8000 só via Caddy, não no host.
+- Porta 8004 só via Caddy, não no host.
 - Modelos de reconhecimento: volume `faceapi_insightface_models`. Reconstruir a imagem não baixa de novo enquanto o volume estiver montado.
 - Se o Caddy não achar o container: `docker network inspect zioncor-prod_zioncor | grep faceapi`

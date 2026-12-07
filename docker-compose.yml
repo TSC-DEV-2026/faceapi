@@ -21,7 +21,7 @@ services:
       BUFALO_FORCE_CPU: "1"
       BUFALO_DET_SIZE: "320"
     expose:
-      - "8000"
+      - "8004"
     volumes:
       - insightface_models:/root/.insightface
     healthcheck:
@@ -30,7 +30,7 @@ services:
           "CMD",
           "python",
           "-c",
-          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/api/v1/health')",
         ]
       interval: 30s
       timeout: 10s
