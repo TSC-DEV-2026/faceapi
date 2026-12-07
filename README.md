@@ -21,6 +21,14 @@ DATABASE_URL=postgresql+psycopg2://USER:PASSWORD@HOST:5432/bufalo_face_api?sslmo
 
 Senhas com `@`, `:`, `/` etc. precisam de **URL-encode**.
 
+No VPS o mesmo `DATABASE_URL` continua sendo a conexão da API. O compose só abre `127.0.0.1:5436` como túnel até esse host, para o DBeaver. Na máquina de desenvolvimento:
+
+```powershell
+.\tunel-banco.ps1
+```
+
+Aí o banco fica em `127.0.0.1:5436`, com o usuário, a senha e o database da URL. Fechar a janela encerra o túnel.
+
 ## Setup
 
 ```powershell
@@ -158,8 +166,9 @@ faceapi/
   docs/
   scripts/
   tests/
+  deploy/db-tunnel/  # encaminha 127.0.0.1:5436 ao Postgres da DATABASE_URL
   Dockerfile
-  docker-compose.yml  # API faceapi + site faceapi-web (rede Caddy Zioncor)
+  docker-compose.yml  # API faceapi + site faceapi-web + túnel do banco
 ```
 
 ## Relação com ClockUp / bufalo_face_embed

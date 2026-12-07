@@ -138,6 +138,52 @@ curl -s https://faceapi.zioncor.com.br/api/v1/health
 
 ---
 
+## Troca do clone `luizrfurt/faceapi` para `TSC-DEV-2026/faceapi`
+
+O diretório `/opt/faceapi` no VPS ainda tem `origin` em `git@github.com:luizrfurt/faceapi.git`. Esse histórico não é o do repositório novo. `git pull` depois de trocar a URL não encaixa. O caminho é clonar de novo.
+
+Isto fica. Não apagar:
+
+| O quê | Onde |
+|---|---|
+| Pessoas, embeddings, clientes | Postgres externo, o host que já está em `DATABASE_URL`. Não criar outro banco e não apontar a API para um Postgres novo |
+| `.env` | `/opt/faceapi/.env`. É a única cópia das chaves e da URL |
+| Modelos buffalo_l | Volume `faceapi_insightface_models`, montado em `/root/.insightface`. A imagem `faceapi-faceapi` pode ser reconstruída. O volume não |
+
+Não rodar `docker compose down -v`, `docker volume rm faceapi_insightface_models` nem mexer em `sistemaponto_insightface` ou `clockup_insightface_models`.
+
+```bash
+cp -a /opt/faceapi/.env /root/faceapi.env
+cd /opt/faceapi
+docker compose down
+cd /opt
+mv /opt/faceapi /opt/faceapi.old
+git clone git@github.com:TSC-DEV-2026/faceapi.git /opt/faceapi
+cp /root/faceapi.env /opt/faceapi/.env
+chmod 600 /opt/faceapi/.env
+cd /opt/faceapi
+docker compose up -d --build
+docker inspect faceapi --format '{{range .Mounts}}{{.Name}} {{.Destination}}{{"\n"}}{{end}}'
+docker port faceapi-db-tunnel
+```
+
+O inspect precisa mostrar `faceapi_insightface_models /root/.insightface`. A porta do túnel precisa ser `127.0.0.1:5436->5432/tcp`.
+
+Só então atualize o Caddy com o bloco da seção 4 e confira:
+
+```bash
+curl -s https://faceapi.zioncor.com.br/api/v1/health
+curl -sI https://faceapi.zioncor.com.br
+```
+
+`/opt/faceapi.old` sai depois dessas duas conferências. O `.env` novo já está no clone. O volume não está dentro da pasta.
+
+## Postgres pelo túnel `5436`
+
+A API continua usando `DATABASE_URL` direto na nuvem. O container `faceapi-db-tunnel` escuta só em `127.0.0.1:5436` no VPS e encaminha o TCP para o mesmo host e a mesma porta dessa URL. Não há usuário, senha nem database novos.
+
+Na máquina de desenvolvimento, `.\tunel-banco.ps1` abre o SSH até essa porta. No DBeaver: host `127.0.0.1`, porta `5436`, database e usuário os da `DATABASE_URL`, túnel SSH para o VPS (usuário `root`, porta `22`). SSL conforme a URL (hoje a URL de produção não pede `sslmode`).
+
 ## Instalação nova
 
 ```bash
@@ -164,6 +210,7 @@ O `deploy.sh` faz `git pull && docker compose up -d --build`. Nunca `down -v`.
 
 ## Notas
 
-- Postgres do Zioncor **não** é o banco desta API.
+- Postgres do Zioncor **não** é o banco desta API. O banco desta API é o host de `DATABASE_URL`. A porta `5436` no VPS só encaminha até ele e não fica aberta na internet.
 - Porta 8000 só via Caddy, não no host.
+- Modelos de reconhecimento: volume `faceapi_insightface_models`. Reconstruir a imagem não baixa de novo enquanto o volume estiver montado.
 - Se o Caddy não achar o container: `docker network inspect zioncor-prod_zioncor | grep faceapi`
