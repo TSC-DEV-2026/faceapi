@@ -1,0 +1,51 @@
+# Projeto separado do zioncor-prod.
+# Uso no servidor:
+#   docker compose --env-file .env up -d --build
+#
+# Precisa da rede externa do Zioncor (Caddy) para reverse_proxy em faceapi.zioncor.com.br
+#
+# VOLUME: `faceapi_insightface_models`. Nunca `docker compose down -v`.
+# O Postgres está na nuvem (DATABASE_URL), não neste Docker.
+# Não usar o volume `clockup_insightface_models`.
+
+name: faceapi
+
+services:
+  faceapi:
+    build: .
+    container_name: faceapi
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      BUFALO_FORCE_CPU: "1"
+      BUFALO_DET_SIZE: "320"
+    expose:
+      - "8000"
+    volumes:
+      - insightface_models:/root/.insightface
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    # buffalo_l precisa de RAM de verdade
+    mem_limit: 4g
+    networks:
+      - zioncor
+
+volumes:
+  insightface_models:
+    name: faceapi_insightface_models
+
+networks:
+  zioncor:
+    external: true
+    name: zioncor-prod_zioncor
