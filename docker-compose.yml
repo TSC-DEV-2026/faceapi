@@ -41,6 +41,15 @@ services:
     networks:
       - zioncor
 
+  faceapi-web:
+    build: ./frontend
+    container_name: faceapi-web
+    restart: unless-stopped
+    depends_on:
+      - faceapi
+    networks:
+      - zioncor
+
 volumes:
   insightface_models:
     name: faceapi_insightface_models

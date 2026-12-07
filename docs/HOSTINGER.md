@@ -46,7 +46,7 @@ ls -la .env docker-compose.yml
 Se o `origin` ainda for o repo antigo:
 
 ```bash
-git remote set-url origin https://github.com/luizrfurt/faceapi.git
+git remote set-url origin https://github.com/TSC-DEV-2026/faceapi.git
 ```
 
 ### 3) Compose com container `faceapi` e volume pinado
@@ -76,14 +76,35 @@ Se você **renomeou o database na nuvem**, atualize `DATABASE_URL` no `.env` **a
 nano /opt/zioncor/zioncor-infra/caddy/Caddyfile
 ```
 
-Host público: `faceapi.zioncor.com.br` (o hífen em `face-api` saiu). O `reverse_proxy` continua no container `faceapi`:
+Host público: `faceapi.zioncor.com.br` (o hífen em `face-api` saiu). O domínio ainda aponta o host inteiro para a API. Com o site em `faceapi-web`, o bloco passa a separar a página dos caminhos da API. Não aplique isto antes da imagem `faceapi-web` existir na rede:
 
 ```
 faceapi.zioncor.com.br {
         encode gzip
-        reverse_proxy faceapi:8000
+
+        handle /api/* {
+                reverse_proxy faceapi:8000
+        }
+
+        handle /docs* {
+                reverse_proxy faceapi:8000
+        }
+
+        handle /redoc* {
+                reverse_proxy faceapi:8000
+        }
+
+        handle /openapi.json {
+                reverse_proxy faceapi:8000
+        }
+
+        handle {
+                reverse_proxy faceapi-web:80
+        }
 }
 ```
+
+Enquanto esse bloco não estiver no ar, `https://faceapi.zioncor.com.br/` continua na API (`faceapi:8000`). O container da API mantém o nome `faceapi`.
 
 Os blocos `{$APP_DOMAIN}` e `{$API_DOMAIN}` não mudam.
 
@@ -122,14 +143,14 @@ curl -s https://faceapi.zioncor.com.br/api/v1/health
 ```bash
 mkdir -p /opt/faceapi
 cd /opt/faceapi
-git clone https://github.com/luizrfurt/faceapi.git .
+git clone https://github.com/TSC-DEV-2026/faceapi.git .
 cp .env.example .env
 nano .env
 chmod 600 .env
 docker compose up -d --build
 ```
 
-Caddy: `reverse_proxy faceapi:8000`
+Caddy: o bloco de `faceapi.zioncor.com.br` da seção 4 (página em `faceapi-web:80`, API em `faceapi:8000`).
 
 ## Atualizar depois
 

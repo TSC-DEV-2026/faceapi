@@ -40,6 +40,20 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 - ReDoc: http://localhost:8000/redoc  
 - Health: http://localhost:8000/api/v1/health  
 
+Site (página pública, sem login):
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Abra http://localhost:5177. O Vite encaminha `/docs`, `/redoc` e `/api` para a API em `localhost:8000`.
+
+## Fluxo Git
+
+A `main` não recebe push direto. A alteração nasce numa branch (`feat/`, `fix/`, `docs/` ou `chore/`), vira pull request e só entra na `main` no squash merge, depois de dois **Approve**: o verificador no código e quem testa no roteiro. O dono do código está em `.github/CODEOWNERS`.
+
 ## Autenticação
 
 | Header | Uso |
@@ -139,11 +153,13 @@ faceapi/
     db/
     face/        # InsightFace
   alembic/       # migrações (Postgres da nuvem)
+  frontend/      # site público (Vite), porta 5177
+  mobile/        # vazio
   docs/
   scripts/
   tests/
   Dockerfile
-  docker-compose.yml  # stack faceapi (rede Caddy Zioncor)
+  docker-compose.yml  # API faceapi + site faceapi-web (rede Caddy Zioncor)
 ```
 
 ## Relação com ClockUp / bufalo_face_embed
