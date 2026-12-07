@@ -4,9 +4,10 @@
 #
 # Precisa da rede externa do Zioncor (Caddy) para reverse_proxy em faceapi.zioncor.com.br
 #
-# VOLUME: `faceapi_insightface_models`. Nunca `docker compose down -v`.
-# O Postgres está na nuvem (DATABASE_URL), não neste Docker.
-# Não usar o volume `clockup_insightface_models`.
+# VOLUME: `faceapi_insightface_models` (modelos buffalo_l). Nunca `docker compose down -v`.
+# O Postgres está na nuvem (DATABASE_URL). O serviço faceapi-db-tunnel só
+# encaminha 127.0.0.1:5436 para esse mesmo host. Não cria banco.
+# Não usar o volume `clockup_insightface_models` nem `sistemaponto_insightface`.
 
 name: faceapi
 
@@ -50,6 +51,17 @@ services:
     networks:
       - zioncor
 
+  faceapi-db-tunnel:
+    build: ./deploy/db-tunnel
+    container_name: faceapi-db-tunnel
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:5436:5432"
+    networks:
+      - tunnel
+
 volumes:
   insightface_models:
     name: faceapi_insightface_models
@@ -58,3 +70,5 @@ networks:
   zioncor:
     external: true
     name: zioncor-prod_zioncor
+  tunnel:
+    name: faceapi_tunnel
