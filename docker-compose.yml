@@ -5,8 +5,7 @@
 # Precisa da rede externa do Zioncor (Caddy) para reverse_proxy em faceapi.zioncor.com.br
 #
 # VOLUME: `faceapi_insightface_models` (modelos buffalo_l). Nunca `docker compose down -v`.
-# O Postgres está na nuvem (DATABASE_URL). O serviço faceapi-db-tunnel só
-# encaminha 127.0.0.1:5436 para esse mesmo host. Não cria banco.
+# Postgres do projeto: usuário, senha e database `faceapi`, só em 127.0.0.1:5436.
 # Não usar o volume `clockup_insightface_models` nem `sistemaponto_insightface`.
 
 name: faceapi
@@ -39,6 +38,9 @@ services:
       start_period: 180s
     # buffalo_l precisa de RAM de verdade
     mem_limit: 4g
+    depends_on:
+      faceapi-db:
+        condition: service_healthy
     networks:
       - zioncor
 
@@ -51,24 +53,32 @@ services:
     networks:
       - zioncor
 
-  faceapi-db-tunnel:
-    build: ./deploy/db-tunnel
-    container_name: faceapi-db-tunnel
+  faceapi-db:
+    image: postgres:16-alpine
+    container_name: faceapi-db
     restart: unless-stopped
-    env_file:
-      - .env
+    environment:
+      POSTGRES_USER: faceapi
+      POSTGRES_PASSWORD: faceapi
+      POSTGRES_DB: faceapi
     ports:
       - "127.0.0.1:5436:5432"
+    volumes:
+      - faceapi_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U faceapi -d faceapi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
-      - tunnel
+      - zioncor
 
 volumes:
   insightface_models:
     name: faceapi_insightface_models
+  faceapi_pgdata:
 
 networks:
   zioncor:
     external: true
     name: zioncor-prod_zioncor
-  tunnel:
-    name: faceapi_tunnel
