@@ -24,7 +24,7 @@ COPY app ./app
 COPY main.py .
 
 # Modelos InsightFace persistem via volume em /root/.insightface
-EXPOSE 8000
+EXPOSE 8004
 
 # 1 worker: InsightFace em memória não deve ser duplicado
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8004", "--workers", "1"]

@@ -32,9 +32,9 @@ alembic upgrade head
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-- Swagger: http://localhost:8000/docs  
-- ReDoc: http://localhost:8000/redoc  
-- Health: http://localhost:8000/api/v1/health  
+- Swagger: http://localhost:8004/docs  
+- ReDoc: http://localhost:8004/redoc  
+- Health: http://localhost:8004/api/v1/health  
 
 Site (página pública, sem login):
 
@@ -44,7 +44,7 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:5177. O Vite encaminha `/docs`, `/redoc` e `/api` para a API em `localhost:8000`.
+Abra http://localhost:5177. O Vite encaminha `/docs`, `/redoc` e `/api` para a API em `localhost:8004`.
 
 ## Fluxo Git
 
@@ -86,7 +86,7 @@ As imagens vão no JSON como **base64** (puro ou `data:image/jpeg;base64,...`).
 
 ```powershell
 # $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\fotos\maria.jpg"))
-curl -X POST http://127.0.0.1:8000/api/v1/people/enroll/1 `
+curl -X POST http://127.0.0.1:8004/api/v1/people/enroll/1 `
   -H "X-API-Key: fid_..." `
   -H "Content-Type: application/json" `
   -d "{\"external_id\":\"MAT-001\",\"name\":\"Maria Silva\",\"photos\":[\"$b64\"]}"
@@ -95,7 +95,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/people/enroll/1 `
 **Identify** (todos os grupos)
 
 ```powershell
-curl -X POST http://127.0.0.1:8000/api/v1/people/identify `
+curl -X POST http://127.0.0.1:8004/api/v1/people/identify `
   -H "X-API-Key: fid_..." `
   -H "Content-Type: application/json" `
   -d "{\"photo\":\"$b64\"}"
@@ -104,7 +104,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/people/identify `
 **Identify** (só um grupo)
 
 ```powershell
-curl -X POST http://127.0.0.1:8000/api/v1/people/identify/groups/1 `
+curl -X POST http://127.0.0.1:8004/api/v1/people/identify/groups/1 `
   -H "X-API-Key: fid_..." `
   -H "Content-Type: application/json" `
   -d "{\"photo\":\"$b64\"}"

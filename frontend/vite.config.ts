@@ -14,19 +14,19 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       "/api": {
-        target: "http://localhost:8000",
+        target: "http://localhost:8004",
         changeOrigin: true,
       },
       "/docs": {
-        target: "http://localhost:8000",
+        target: "http://localhost:8004",
         changeOrigin: true,
       },
       "/redoc": {
-        target: "http://localhost:8000",
+        target: "http://localhost:8004",
         changeOrigin: true,
       },
       "/openapi.json": {
-        target: "http://localhost:8000",
+        target: "http://localhost:8004",
         changeOrigin: true,
       },
     },

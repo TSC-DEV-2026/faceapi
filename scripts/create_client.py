@@ -29,7 +29,7 @@ def main() -> int:
     settings = get_settings()
     parser = argparse.ArgumentParser()
     parser.add_argument("--name", required=True)
-    parser.add_argument("--base", default=os.environ.get("API_BASE_URL", "http://127.0.0.1:8000"))
+    parser.add_argument("--base", default=os.environ.get("API_BASE_URL", "http://127.0.0.1:8004"))
     parser.add_argument(
         "--admin-key",
         default="",
